@@ -76,6 +76,19 @@ main.band{padding-top:8px}
 .lockmsg{padding:28px 22px;text-align:left}
 .lockmsg b{font:900 30px/1.1 'Playfair Display',serif;display:block;margin-bottom:8px;color:var(--bg)}
 footer.band{padding-top:0;color:var(--muted);font-size:14px}
+.ov{display:none;position:fixed;inset:0;background:rgba(30,2,10,.62);z-index:19;animation:fade .2s}
+.x{display:none}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@media(max-width:899px){
+  .card{display:none}
+  body.modal{overflow:hidden}
+  body.modal .ov{display:block}
+  body.modal .card{display:block;position:fixed;z-index:20;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);margin-block:auto;height:fit-content;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 28px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:pop .25s}
+  .x{display:grid;place-items:center;position:absolute;top:10px;right:10px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#fff;font:400 26px/1 Manrope,sans-serif;cursor:pointer}
+  .lockmsg{padding-right:60px}
+  @media(prefers-reduced-motion:reduce){body.modal .card,.ov{animation:none}}
+}
 </style>
 </head>
 <body>
@@ -98,6 +111,7 @@ footer.band{padding-top:0;color:var(--muted);font-size:14px}
   <div class="board" id="board" aria-label="Календарь"></div>
   <article class="card" id="card" aria-live="polite"></article>
 </div></main>
+<div class="ov" id="ov"></div>
 <footer class="band"><div class="wrap">Открытые дверцы и отметки «посмотрела» сохраняются в этом браузере: у каждого, кто откроет страницу, своя история.</div></footer>
 
 <script>
@@ -159,7 +173,13 @@ function renderBoard(){
   document.getElementById("fill").style.width=(n/31*100)+"%";
   document.getElementById("peek").setAttribute("aria-pressed",st.peek);
 }
-function renderCard(){
+const mobile=()=>window.innerWidth<900;
+const ov=document.getElementById("ov");
+function openModal(){document.body.classList.add("modal");card.scrollTop=0;card.setAttribute("role","dialog");card.setAttribute("aria-modal","true")}
+function closeModal(){document.body.classList.remove("modal");card.removeAttribute("role");card.removeAttribute("aria-modal")}
+ov.onclick=closeModal;
+function renderCard(){_renderCard();card.insertAdjacentHTML("afterbegin",'<button class="x" id="x" aria-label="Закрыть">×</button>');document.getElementById("x").onclick=closeModal}
+function _renderCard(){
   const d=sel,f=F[d-1];
   if(!avail(d)||!st.open.includes(d)){
     const left=today?d-today:null;
@@ -188,12 +208,13 @@ function pick(d,fromNav){
   if(avail(d)&&!st.open.includes(d)){st.open.push(d);save()}
   renderBoard();renderCard();
   if(!avail(d)&&!fromNav){const b=board.querySelector(`[data-d="${d}"]`);b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),420)}
-  if(!fromNav&&window.innerWidth<900)card.scrollIntoView({behavior:"smooth",block:"start"});
+  if(!fromNav&&mobile())openModal();
 }
 board.addEventListener("click",e=>{const b=e.target.closest(".door");if(b)pick(+b.dataset.d)});
 document.getElementById("peek").onclick=()=>{st.peek=!st.peek;save();renderBoard();renderCard()};
 document.getElementById("reset").onclick=()=>{st.open=[];st.peek=false;save();renderBoard();renderCard()};
-document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowLeft")pick(sel-1,true);if(e.key==="ArrowRight")pick(sel+1,true)});
+window.addEventListener("resize",()=>{if(!mobile())closeModal()});
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="Escape")closeModal();if(e.key==="ArrowLeft")pick(sel-1,true);if(e.key==="ArrowRight")pick(sel+1,true)});
 renderBoard();renderCard();
 }
 </script>
