@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Адвент ромкомов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#6e0c1e;--deep:#4d0714;--paper:#f7ecd9;--paper2:#ecdcc0;--ink:#2a1a12;--pine:#1d5a43;--gold:#f0b94a;--snow:#fff8ee;--muted:#f3d9c9}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--snow);font:16px/1.55 Manrope,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,52px));padding-bottom:20px;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.13) 1.2px,transparent 1.6px) 0 0/26px 26px,var(--bg)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+h1{font:900 clamp(34px,5.4vw,56px)/1.05 'Playfair Display',Georgia,serif;letter-spacing:-.02em;margin:0}
+.sub{margin:8px 0 0;color:var(--muted);max-width:56ch}
+.meter{min-width:220px}
+.meter b{font:900 34px/1 'Playfair Display',serif}
+.bar{height:10px;border-radius:5px;background:var(--deep);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:5px;transition:width .4s}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.chip{font:600 14px Manrope,sans-serif;color:var(--snow);background:transparent;border:1.5px solid rgba(255,248,238,.45);border-radius:22px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip:hover{border-color:var(--snow)}
+.chip[aria-pressed=true]{background:var(--snow);color:var(--bg)}
+main.band{padding-top:8px}
+.layout{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.layout{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+.board{background:var(--deep);border-radius:14px;padding:clamp(10px,1.6vw,18px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(124px,auto);grid-auto-flow:dense;gap:clamp(7px,1vw,12px);box-shadow:inset 0 0 0 2px rgba(240,185,74,.35)}
+@media(min-width:560px){.board{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){.board{grid-auto-rows:minmax(132px,auto)}}
+.door{position:relative;perspective:700px;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left;min-height:84px}
+.door.big,.door.wide,.door.huge{grid-column:1/-1}
+@media(min-width:560px){.door.wide{grid-column:auto}.door.big{grid-column:span 2;grid-row:span 2}.door.huge{grid-column:1/-1;grid-row:span 2}.board .door.wide .in .t{font-size:15px}}
+.door .in{position:absolute;inset:0;border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;justify-content:flex-start;gap:3px;overflow:hidden;color:var(--snow)}
+.door .in .t{font:700 14px/1.15 'Playfair Display',serif;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.door.big .in .t,.door.huge .in .t,.door.wide .in .t{font-size:clamp(17px,2vw,24px)}
+.door .in .y{font-size:13px;line-height:1.2;opacity:.85;margin-top:auto;padding-right:26px}
+.door .in .r{font-size:13px;line-height:1.2;opacity:.92;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media(max-width:420px){.door .in{padding:8px}.door .in .t{font-size:13px}.door .in .r{font-size:12px}}
+.door .flap{position:absolute;inset:0;border-radius:8px;background:var(--paper);color:var(--bg);transform-origin:left center;transition:transform .7s cubic-bezier(.3,.7,.3,1);backface-visibility:hidden;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.5px var(--paper2),inset -6px 0 0 var(--paper2)}
+.door .flap span{font:900 clamp(26px,3vw,36px)/1 'Playfair Display',serif}
+.door.big .flap span,.door.huge .flap span{font-size:clamp(46px,6vw,76px)}
+.door .flap:after{content:'';position:absolute;right:10px;top:50%;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1.5px rgba(42,26,18,.25)}
+.door.open .flap{transform:rotateY(-104deg)}
+.door.locked .flap{background:var(--paper2);color:#9a6b5a}
+.door.today .flap{background:var(--gold);color:var(--ink);box-shadow:inset 0 0 0 2px #fff3}
+.door.today .flap:before{content:'сегодня';position:absolute;left:8px;top:6px;font:800 12px Manrope,sans-serif}
+.door.sel .in{box-shadow:0 0 0 3px var(--gold)}
+.door .stamp{position:absolute;right:6px;bottom:6px;width:22px;height:22px;border-radius:50%;background:var(--snow);color:var(--bg);display:grid;place-items:center;font:800 14px Manrope,sans-serif}
+.door:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:10px}
+.door.shake .flap{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.door .flap{transition:none}.door.shake .flap{animation:none}}
+.card{background:var(--paper);color:var(--ink);border-radius:14px;overflow:hidden}
+@media(min-width:900px){.card{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}}
+.poster{padding:22px 22px 20px;color:var(--snow);position:relative;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end}
+.poster .d{position:absolute;top:16px;left:22px;font:800 14px Manrope,sans-serif;opacity:.9}
+.poster .n{position:absolute;top:4px;right:18px;font:900 92px/1 'Playfair Display',serif;opacity:.18}
+.poster h2{font:900 clamp(28px,3vw,38px)/1.05 'Playfair Display',serif;letter-spacing:-.02em;margin:0;position:relative}
+.poster .ru{margin:6px 0 0;font:italic 700 17px 'Playfair Display',serif;opacity:.9}
+.body{padding:18px 22px 22px}
+.meta{font-size:14px;color:#6b4a3c;margin:0 0 10px}
+.body p.syn{margin:0 0 12px}
+.why{margin:0 0 16px;padding:10px 12px;background:var(--paper2);border-radius:8px;font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tags span{font-size:13px;font-weight:600;border:1.5px solid #c9b08e;border-radius:12px;padding:2px 10px}
+.watch{width:100%;min-height:48px;border-radius:10px;border:2px solid var(--pine);background:transparent;color:var(--pine);font:800 16px Manrope,sans-serif;cursor:pointer}
+.watch[aria-pressed=true]{background:var(--pine);color:var(--snow)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.nav button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid #c9b08e;background:transparent;color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+.lockmsg{padding:28px 22px;text-align:left}
+.lockmsg b{font:900 30px/1.1 'Playfair Display',serif;display:block;margin-bottom:8px;color:var(--bg)}
+footer.band{padding-top:0;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>Адвент ромкомов</h1>
+    <p class="sub">31 праздничная романтическая комедия, по одной на каждый вечер декабря. Дверца открывается в свой день, финал — в новогоднюю ночь.</p>
+  </div>
+  <div class="meter">
+    <div><b id="cnt">0</b> из 31 посмотрено</div>
+    <div class="bar"><i id="fill" style="width:0"></i></div>
+    <div class="tools">
+      <button class="chip" id="peek" aria-pressed="false">Подсмотреть все</button>
+      <button class="chip" id="reset">Закрыть дверцы</button>
+    </div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap layout">
+  <div class="board" id="board" aria-label="Календарь"></div>
+  <article class="card" id="card" aria-live="polite"></article>
+</div></main>
+<footer class="band"><div class="wrap">Открытые дверцы и отметки «посмотрела» сохраняются в этом браузере: у каждого, кто откроет страницу, своя история.</div></footer>
+
+<script>
+{
+const F=[
+["The Holiday Calendar",2018,"Праздничный календарь","Кэт Грэм, Квинси Браун","Фотограф Эбби получает от деда старинный адвент-календарь, и его подарки, похоже, предсказывают будущее, в том числе в любви.","Календарь внутри календаря: идеальный первый вечер.",["Netflix"]],
+["The Family Stone",2005,"Семейка Стоун","Сара Джессика Паркер, Рэйчел Макадамс, Дайан Китон, Люк Уилсон","Чопорная Мередит приезжает на Рождество знакомиться с шумной и колючей семьёй жениха, и всё сразу идёт не по плану.","Смешно, а местами до слёз.",["кино"]],
+["Falling for Christmas",2022,"Влюбиться в Рождество","Линдси Лохан, Корд Оверстрит","Избалованная наследница теряет память после падения на лыжах и оказывается в семейном горном лодже у вдовца.","Чистый уют без сюрпризов, для буднего вечера.",["Netflix"]],
+["Holidate",2020,"Пара на праздники","Эмма Робертс, Люк Брейси","Двое одиночек, уставших от расспросов родни, договариваются весь год ходить вместе на все праздники как пара, но без чувств. Начинается всё, конечно, с Рождества.","Если понравилась «Интуиция»: тоже про двух людей, которые убеждают себя, что всё случайно.",["Netflix"]],
+["The Princess Switch",2018,"Принцесса на замену","Ванесса Хадженс, Ник Сагар","Кондитер из Чикаго и будущая принцесса, похожие как две капли воды, меняются местами перед Рождеством.","Хадженс в двух ролях, сладко как глазурь.",["Netflix"]],
+["Last Christmas",2019,"Рождество на двоих","Эмилия Кларк, Генри Голдинг","Кейт работает эльфом в лондонском магазине рождественских игрушек и встречает загадочного Тома. Сценарий Эммы Томпсон, музыка Джорджа Майкла.","Лондон, огни и песни Wham!",["кино"]],
+["Just Friends",2005,"Просто друзья","Райан Рейнольдс, Эми Смарт, Анна Фэрис","Бывший школьный толстяк, ставший продюсером в Лос-Анджелесе, застревает на Рождество в родном городе рядом с девушкой, для которой он был «просто другом».","Самый смешной в списке.",["кино"]],
+["A Christmas Prince",2017,"Рождественский принц","Роуз Макайвер, Бен Лэмб","Молодая журналистка под видом гувернантки проникает во дворец Альдовии, чтобы написать о принце-плейбое.","Снежный дворец и королевская интрига.",["Netflix"]],
+["Last Holiday",2006,"Последний отпуск","Куин Латифа, LL Cool J, Жерар Депардьё","Скромная продавщица узнаёт, что ей осталось жить несколько недель, снимает все сбережения и едет встречать праздники в роскошный отель в Карловых Варах.","Про то, чтобы жить сейчас, а не «когда-нибудь потом».",["кино"]],
+["Your Christmas or Mine?",2022,"Твоё Рождество или моё?","Аса Баттерфилд, Кора Кирк","Влюблённые хотят сделать сюрприз и в последний момент меняются поездами. Оба застревают на Рождество у чужих родителей.","Британский юмор и неловкие семейные ужины.",["Prime Video"]],
+["Love Hard",2021,"Любовь сквозь снег","Нина Добрев, Джимми О. Ян","Колумнистка летит через всю страну к парню из приложения знакомств и выясняет, что переписывалась совсем не с ним.","Про честность в эпоху фото с фильтрами.",["Netflix"]],
+["The Family Man",2000,"Семьянин","Николас Кейдж, Теа Леони","Холостяк с Уолл-стрит просыпается рождественским утром в жизни, где он женат на девушке, которую когда-то оставил.","Немного сказки и много сердца.",["кино"]],
+["Single All the Way",2021,"Один на всё Рождество","Майкл Урие, Филемон Чамберс, Дженнифер Кулидж","Питер везёт лучшего друга домой на праздники, чтобы спастись от расспросов родни. Но мама уже нашла ему свидание.","Яркая, добрая, с Дженнифер Кулидж.",["Netflix"]],
+["Sleepless in Seattle",1993,"Неспящие в Сиэтле","Том Хэнкс, Мег Райан","В сочельник сын овдовевшего архитектора звонит на радио, чтобы найти папе новую жену, а журналистка на другом конце страны слышит этот эфир. Режиссёр Нора Эфрон.","Мег Райан и Нора Эфрон, с ними вы ещё встретитесь в финале.",["кино"]],
+["Hot Frosty",2024,"Горячий снеговик","Лейси Шабер, Дастин Миллиган","Вдова надевает волшебный шарф на снеговика, и он оживает. В виде очень симпатичного мужчины.","Абсурдно и мило, смотреть без серьёзности.",["Netflix"]],
+["Four Christmases",2008,"Четыре Рождества","Винс Вон, Риз Уизерспун","Пара, которая каждый год сбегает от родни, из-за тумана в аэропорту вынуждена объехать за один день четыре родительских дома.","Хаос семейных праздников в одном дне.",["кино"]],
+["Let It Snow",2019,"Пусть идёт снег","Изабела Мерсед, Шамеик Мур, Кирнан Шипка","Метель в маленьком городке переплетает истории нескольких подростков в канун Рождества. По книге Джона Грина и соавторов.","Молодёжный ансамбль, много снега.",["Netflix"]],
+["Something from Tiffany's",2022,"Что-то от Тиффани","Зои Дойч, Кендрик Сэмпсон","В канун Рождества в Нью-Йорке перепутанные коробочки из Tiffany сводят двух незнакомцев.","Нью-Йорк в огнях и голубые коробочки.",["Prime Video"]],
+["The Knight Before Christmas",2019,"Рыцарь перед Рождеством","Ванесса Хадженс, Джош Уайтхаус","Средневековый рыцарь переносится в современный Огайо, и учительница помогает ему освоиться.","Рыцарь знакомится с Wi-Fi и пиццей.",["Netflix"]],
+["While You Were Sleeping",1995,"Пока ты спал","Сандра Буллок, Билл Пуллман","Кассирша метро спасает мужчину своей мечты. Пока он в коме, его семья принимает её за невесту, и она влюбляется в его брата.","Одна из лучших ролей Буллок.",["кино"]],
+["Happiest Season",2020,"Самый счастливый сезон","Кристен Стюарт, Маккензи Дэвис, Дэн Леви","Эбби хочет сделать предложение девушке на Рождество у её родителей и узнаёт, что та им ещё не открылась.","Смешно, неловко и очень по-настоящему.",["кино"]],
+["A Castle for Christmas",2021,"Замок на Рождество","Брук Шилдс, Кэри Элвис","Американская писательница едет в Шотландию и решает купить замок у ворчливого герцога.","Шотландские холмы и вязание у камина.",["Netflix"]],
+["Elf",2003,"Эльф","Уилл Феррелл, Зоуи Дешанель","Выросший на Северном полюсе человек-эльф едет в Нью-Йорк искать отца и влюбляется в продавщицу универмага.","Разогрев перед сочельником.",["кино"]],
+["Love Actually",2003,"Реальная любовь","Хью Грант, Эмма Томпсон, Колин Фёрт, Кира Найтли","Десять историй любви в Лондоне за пять недель до Рождества. Режиссёр Ричард Кёртис.","Главный фильм сочельника.",["кино","сочельник"]],
+["The Holiday",2006,"Отпуск по обмену","Кейт Уинслет, Кэмерон Диаз, Джуд Лоу, Джек Блэк","Две женщины с разбитым сердцем меняются домами на Рождество: заснеженный коттедж в Англии на виллу в Лос-Анджелесе. Режиссёр Нэнси Мейерс.","Рождественский день и самый уютный дом в кино.",["кино","Рождество"]],
+["Bridget Jones's Diary",2001,"Дневник Бриджит Джонс","Рене Зеллвегер, Колин Фёрт, Хью Грант","Год жизни Бриджит: от новогоднего обеда у мамы, где Марк Дарси в ужасном свитере, до снежного финала.","Начало и конец года, как раз между праздниками.",["кино"]],
+["Meet Me Next Christmas",2024,"Встретимся следующим Рождеством","Кристина Милиан, Девале Эллис","Лейла должна добыть билеты на рождественский концерт Pentatonix, чтобы встретиться с незнакомцем, с которым договорилась увидеться через год.","Музыкальный и лёгкий.",["Netflix"]],
+["Our Little Secret",2024,"Наш маленький секрет","Линдси Лохан, Иэн Хардинг","Бывшие обнаруживают, что их новые партнёры брат и сестра, и проводят Рождество под одной крышей, скрывая прошлое.","Семейный хаос после праздников.",["Netflix"]],
+["About Time",2013,"Бойфренд из будущего","Донал Глисон, Рэйчел Макадамс, Билл Найи","После новогодней вечеринки отец рассказывает 21-летнему Тиму, что мужчины в их семье умеют путешествовать во времени. Тим решает потратить этот дар на любовь. Режиссёр Ричард Кёртис.","Начинается с Нового года и учит ценить каждый день. Идеально перед финалом.",["кино"]],
+["New Year's Eve",2011,"Нереальный праздник","Мишель Пфайффер, Зак Эфрон, Хилари Суэнк, Роберт Де Ниро","Несколько переплетённых историй в последний день года в Нью-Йорке. Режиссёр Гарри Маршалл.","Разминка перед полуночью.",["кино"]],
+["When Harry Met Sally…",1989,"Когда Гарри встретил Салли","Билли Кристал, Мег Райан","Двенадцать лет споров о том, может ли мужчина дружить с женщиной, и самое известное признание в новогоднюю ночь. Сценарий Норы Эфрон.","Финал года и календаря.",["кино","Новый год"]]
+];
+const COL=["#1d5a43","#b3122e","#28406b","#8a4b14","#5a2a6e","#0f6b6b","#a3254f"];
+const SIZE={1:"wide",24:"big",25:"big",31:"huge"};
+const MON="декабря";
+const KEY="romcom-advent";
+let st={open:[],watched:[],peek:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const now=new Date();
+const today=now.getMonth()===11?now.getDate():(now.getMonth()===0?32:0);
+const avail=d=>st.peek||d<=today;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let sel=Math.min(Math.max(today,1),31);
+const board=document.getElementById("board"),card=document.getElementById("card");
+function renderBoard(){
+  board.innerHTML=F.map((f,i)=>{const d=i+1,o=st.open.includes(d),w=st.watched.includes(d);
+    const cls=["door",SIZE[d]||"",o?"open":"",avail(d)?"":"locked",d===today?"today":"",d===sel?"sel":""].join(" ");
+    return `<button class="${cls}" data-d="${d}" aria-label="${d} декабря${o?": "+esc(f[0]):""}">
+      <div class="in" style="background:${COL[i%COL.length]}"><span class="t">${esc(f[0])}</span>${f[2]?`<span class="r">${esc(f[2])}</span>`:""}<span class="y">${f[1]}</span>${w?'<span class="stamp" title="посмотрено">✓</span>':""}</div>
+      <div class="flap"><span>${d}</span></div></button>`}).join("");
+  const n=st.watched.length;
+  document.getElementById("cnt").textContent=n;
+  document.getElementById("fill").style.width=(n/31*100)+"%";
+  document.getElementById("peek").setAttribute("aria-pressed",st.peek);
+}
+function renderCard(){
+  const d=sel,f=F[d-1];
+  if(!avail(d)||!st.open.includes(d)){
+    const left=today?d-today:null;
+    card.innerHTML=`<div class="lockmsg"><b>${d} ${MON}</b>${avail(d)?"Дверца ждёт: нажмите на неё, чтобы открыть.":(today===0?"Календарь откроется 1 декабря.":`Откроется через ${left} ${left%10===1&&left%100!==11?"день":(left%10>=2&&left%10<=4&&(left%100<10||left%100>=20)?"дня":"дней")}. Или нажмите «Подсмотреть все».`)}</div>`;
+    return;
+  }
+  const w=st.watched.includes(d);
+  card.innerHTML=`<div class="poster" style="background:${COL[(d-1)%COL.length]}">
+    <span class="d">${d} ${MON}</span><span class="n">${d}</span>
+    <h2>${esc(f[0])}</h2>${f[2]?`<p class="ru">${esc(f[2])}</p>`:""}</div>
+    <div class="body">
+      <p class="meta">${f[1]} · ${esc(f[3])}</p>
+      <p class="syn">${esc(f[4])}</p>
+      <p class="why">${esc(f[5])}</p>
+      <div class="tags">${f[6].map(t=>`<span>${esc(t)}</span>`).join("")}</div>
+      <button class="watch" id="watch" aria-pressed="${w}">${w?"Посмотрела ✓":"Отметить как просмотренный"}</button>
+      <div class="nav"><button id="prev" ${d===1?"disabled":""}>← ${d-1||""}</button><button id="next" ${d===31?"disabled":""}>${d<31?d+1:""} →</button></div>
+    </div>`;
+  document.getElementById("watch").onclick=()=>{st.watched=w?st.watched.filter(x=>x!==d):[...st.watched,d];save();renderBoard();renderCard()};
+  document.getElementById("prev").onclick=()=>pick(d-1,true);
+  document.getElementById("next").onclick=()=>pick(d+1,true);
+}
+function pick(d,fromNav){
+  if(d<1||d>31)return;
+  sel=d;
+  if(avail(d)&&!st.open.includes(d)){st.open.push(d);save()}
+  renderBoard();renderCard();
+  if(!avail(d)&&!fromNav){const b=board.querySelector(`[data-d="${d}"]`);b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),420)}
+  if(!fromNav&&window.innerWidth<900)card.scrollIntoView({behavior:"smooth",block:"start"});
+}
+board.addEventListener("click",e=>{const b=e.target.closest(".door");if(b)pick(+b.dataset.d)});
+document.getElementById("peek").onclick=()=>{st.peek=!st.peek;save();renderBoard();renderCard()};
+document.getElementById("reset").onclick=()=>{st.open=[];st.peek=false;save();renderBoard();renderCard()};
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowLeft")pick(sel-1,true);if(e.key==="ArrowRight")pick(sel+1,true)});
+renderBoard();renderCard();
+}
+</script>
+</body>
+</html>
